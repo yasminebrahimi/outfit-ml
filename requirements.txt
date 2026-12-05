@@ -1,0 +1,8 @@
+# Used by the Hugging Face endpoint (installed automatically from this file)
+torch>=2.3
+torchvision>=0.18
+transformers>=4.44
+timm>=1.0          # BiRefNet's backbone
+kornia>=0.7        # BiRefNet's remote code imports it
+einops>=0.8
+pillow>=10.4

@@ -1,0 +1,7 @@
+__pycache__/
+.venv/
+out/
+samples/*
+!samples/README.md
+.DS_Store
+.DS_Store
