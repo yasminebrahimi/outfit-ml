@@ -78,6 +78,7 @@ class EndpointHandler:
                 "coverage": result.coverage,
                 "warning": warning,
                 "model": self.bg.model_id,
+                "device": self.bg.device,
             }
 
         return {"error": "unknown_task", "detail": task}
