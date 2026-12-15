@@ -24,6 +24,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # lets HF find o
 
 from outfit_ml.background import BackgroundRemover
 
+
+# BiRefNet needs these; install them if the server didn't
+import importlib.util, subprocess
+_missing = [p for p in ("timm", "kornia", "einops") if importlib.util.find_spec(p) is None]
+if _missing:
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", *_missing])
+
 from outfit_ml.postprocess import to_webp
 
 MAX_BYTES = 10 * 1024 * 1024
