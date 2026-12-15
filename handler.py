@@ -14,24 +14,31 @@ FashionCLIP ("tag" task) is added to this handler in step 2.
 from __future__ import annotations
 
 import base64
+import importlib.util
 import io
+import os
+import shutil
+import subprocess
+import sys
 from typing import Any
 
 from PIL import Image, ImageOps
 
-import os, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # lets HF find outfit_ml/
+# Let Hugging Face find the outfit_ml/ folder next to this file
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from outfit_ml.background import BackgroundRemover
-
-
-# BiRefNet needs these; install them if the server didn't
-import importlib.util, subprocess
+# BiRefNet needs these packages. Install them if the server didn't.
+# This server's Python is managed by uv and has no pip, so try uv first.
 _missing = [p for p in ("timm", "kornia", "einops") if importlib.util.find_spec(p) is None]
 if _missing:
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", *_missing])
+    if shutil.which("uv"):
+        subprocess.check_call(["uv", "pip", "install", "--python", sys.executable, "-q", *_missing])
+    else:
+        subprocess.check_call([sys.executable, "-m", "ensurepip", "--upgrade"])
+        subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", *_missing])
 
-from outfit_ml.postprocess import to_webp
+from outfit_ml.background import BackgroundRemover  # noqa: E402
+from outfit_ml.postprocess import to_webp  # noqa: E402
 
 MAX_BYTES = 10 * 1024 * 1024
 
