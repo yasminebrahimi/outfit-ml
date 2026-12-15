@@ -19,7 +19,11 @@ from typing import Any
 
 from PIL import Image, ImageOps
 
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # lets HF find outfit_ml/
+
 from outfit_ml.background import BackgroundRemover
+
 from outfit_ml.postprocess import to_webp
 
 MAX_BYTES = 10 * 1024 * 1024
