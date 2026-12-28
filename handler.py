@@ -38,7 +38,9 @@ if _missing:
         subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", *_missing])
 
 from outfit_ml.background import BackgroundRemover  # noqa: E402
+from outfit_ml.colours import main_colours  # noqa: E402
 from outfit_ml.postprocess import to_webp  # noqa: E402
+from outfit_ml.tagger import Tagger  # noqa: E402
 
 MAX_BYTES = 10 * 1024 * 1024
 
@@ -55,6 +57,18 @@ def decode_image(b64: str) -> Image.Image:
 class EndpointHandler:
     def __init__(self, path: str = "") -> None:
         self.bg = BackgroundRemover()
+        self.tagger = Tagger(device=self.bg.device)
+
+    def _tags(self, cutout) -> dict[str, Any]:
+        t = self.tagger.tag(cutout)
+        return {
+            "category": t.category,
+            "confidence": t.confidence,
+            "scores": t.scores,
+            "colours": [c.__dict__ for c in main_colours(cutout)],
+            "embedding": t.embedding,
+            "model": self.tagger.model_id,
+        }
 
     def __call__(self, data: dict[str, Any]) -> dict[str, Any]:
         params = data.get("parameters") or {}
@@ -72,7 +86,7 @@ class EndpointHandler:
                 warning = "no_item_found"
             elif result.coverage < 0.02:
                 warning = "item_too_small"
-            return {
+            out = {
                 "image": base64.b64encode(to_webp(result.image)).decode(),
                 "bbox": list(result.bbox) if result.bbox else None,
                 "coverage": result.coverage,
@@ -80,5 +94,13 @@ class EndpointHandler:
                 "model": self.bg.model_id,
                 "device": self.bg.device,
             }
+            # "tag": true -> also guess category, colours, embedding in the same call (saves a round trip)
+            if params.get("tag") and result.bbox is not None:
+                out["tags"] = self._tags(result.image)
+            return out
+
+        if task == "tag":
+            # image is already a cut-out (or any photo of one item)
+            return {**self._tags(img), "device": self.bg.device}
 
         return {"error": "unknown_task", "detail": task}

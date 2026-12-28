@@ -12,17 +12,21 @@ from torchvision import transforms
 from outfit_ml.postprocess import TidyResult, apply_mask, tidy
 
 MODEL_ID = "ZhengPeng7/BiRefNet"
+# Pinned: the exact version we tested (weights + its remote code). Change on purpose, after testing.
+MODEL_REVISION = "ee8863f3d5a45cee9a24359528309b5b8b8ced06"
 INPUT_SIZE = 1024  # BiRefNet is trained at 1024 x 1024
 
 
 class BackgroundRemover:
-    def __init__(self, model_id: str = MODEL_ID, device: str | None = None) -> None:
+    def __init__(self, model_id: str = MODEL_ID, device: str | None = None,
+                 revision: str | None = MODEL_REVISION) -> None:
         from transformers import AutoModelForImageSegmentation
 
         self.model_id = model_id
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         self.dtype = torch.float16 if self.device == "cuda" else torch.float32
-        self.model = AutoModelForImageSegmentation.from_pretrained(model_id, trust_remote_code=True)
+        self.model = AutoModelForImageSegmentation.from_pretrained(model_id, revision=revision,
+                                                                   trust_remote_code=True)
         self.model.to(self.device, dtype=self.dtype).eval()
         self.preprocess = transforms.Compose([
             transforms.Resize((INPUT_SIZE, INPUT_SIZE)),

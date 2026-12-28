@@ -6,3 +6,4 @@ timm>=1.0          # BiRefNet's backbone
 kornia>=0.7        # BiRefNet's remote code imports it
 einops>=0.8
 pillow>=10.4
+numpy>=1.26        # colours (k-means)
